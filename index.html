@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChurnGuard — Customer Risk Detection Prototype</title>
+  <meta name="description" content="Interactive prototype for ChurnGuard: Customer Risk Detection System (Churn Prediction) by Team 404: New Era." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233C4D3E'/%3E%3Cpath d='M16 5L25 8.8V15.5C25 21 21.1 25.6 16 27.2C10.9 25.6 7 21 7 15.5V8.8L16 5Z' fill='none' stroke='%23EECAC1' stroke-width='2.2'/%3E%3Cpath d='M11.5 16.5L14.5 19.5L20.5 13' fill='none' stroke='%23FFF3E7' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ROLE SELECTION / ENTRY SCREEN (Screen 0) -->
+  <div id="role-screen" class="role-screen" role="dialog" aria-modal="true" aria-labelledby="role-title">
+    <div class="role-card-wrap">
+      <div class="role-hero">
+        <div class="brand-lockup brand-lockup-lg">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 3L27 7.5V15.5C27 22.1 22.3 27.6 16 29.5C9.7 27.6 5 22.1 5 15.5V7.5L16 3Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M10.5 16.5L14 20L21.5 12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <span class="brand-name">ChurnGuard</span>
+            <span class="brand-sub">Customer Risk Detection System</span>
+          </div>
+        </div>
+
+        <h1 id="role-title" class="role-heading">Spot churn signals before customers cancel.</h1>
+        <p class="role-copy">
+          An explainable ML risk score (0–100) paired with the top 3 warning reasons, a ranked daily call list, and safe human-in-the-loop recovery flows.
+        </p>
+
+        <div class="role-metrics-strip">
+          <div class="role-metric">
+            <strong>4.4 / 5</strong>
+            <span>DFV Concept Score</span>
+          </div>
+          <div class="role-metric">
+            <strong id="entry-high-count">5</strong>
+            <span>High-Risk Today</span>
+          </div>
+          <div class="role-metric">
+            <strong>5 / 5</strong>
+            <span>Hard Gates Passed</span>
+          </div>
+        </div>
+
+        <p class="role-team-note">
+          Team 404: New Era · Prototype for Assignment 6 · Sample Data Only
+        </p>
+      </div>
+
+      <div class="role-picker">
+        <p class="eyebrow">Choose your workspace role</p>
+        <h2>Enter Prototype As</h2>
+
+        <button type="button" class="role-option" data-role="manager">
+          <div class="role-option-icon role-icon-sage" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
+            </svg>
+          </div>
+          <div class="role-option-body">
+            <div class="role-option-head">
+              <strong>Retention Manager</strong>
+              <span class="pill pill-sage">Riya · Owner</span>
+            </div>
+            <p>Review daily summary alerts, monitor team outcomes, inspect risk drivers, and manage rule-based fallback mode.</p>
+          </div>
+          <span class="role-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <button type="button" class="role-option" data-role="agent">
+          <div class="role-option-icon role-icon-blush" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </div>
+          <div class="role-option-body">
+            <div class="role-option-head">
+              <strong>Retention Agent</strong>
+              <span class="pill pill-blush">Karan · Operator</span>
+            </div>
+            <p>Work the daily ranked call list, read plain-language churn reasons, log call outcomes, and handle unreachable retries.</p>
+          </div>
+          <span class="role-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <div class="role-footer-links">
+          <button type="button" id="open-checklist-entry" class="link-btn">View Prototype Checklist &amp; Scope</button>
+          <span class="dot-sep" aria-hidden="true">•</span>
+          <span class="muted-xs">DPDP Act 2023 Compliant Mock</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="app-shell is-hidden">
+    <!-- Mobile backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-top">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 3L27 7.5V15.5C27 22.1 22.3 27.6 16 29.5C9.7 27.6 5 22.1 5 15.5V7.5L16 3Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M10.5 16.5L14 20L21.5 12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <span class="brand-name">ChurnGuard</span>
+            <span class="brand-sub">Broadband Retention</span>
+          </div>
+        </div>
+
+        <button type="button" id="close-sidebar-btn" class="icon-btn sidebar-close" aria-label="Close menu">✕</button>
+      </div>
+
+      <div class="role-badge-card">
+        <div class="role-avatar" id="sidebar-avatar">R</div>
+        <div class="role-meta">
+          <strong id="sidebar-user-name">Riya Mehta</strong>
+          <span id="sidebar-user-role">Retention Manager</span>
+        </div>
+        <button type="button" id="switch-role-btn" class="btn-ghost-light" title="Switch role">Switch</button>
+      </div>
+
+      <nav class="nav-list">
+        <p class="nav-group-label">Prototype Screens</p>
+        <button type="button" class="nav-item is-active" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-view="queue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span>Ranked Call List</span>
+          <span class="nav-count" id="nav-high-count">5</span>
+        </button>
+        <button type="button" class="nav-item" data-view="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Customer Profile</span>
+        </button>
+        <button type="button" class="nav-item" data-view="recovery">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Recovery &amp; Edge Cases</span>
+          <span class="nav-count nav-count-warn" id="nav-recovery-count">2</span>
+        </button>
+        <button type="button" class="nav-item" data-view="insights">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+          <span>Manager Insights</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="freshness-widget" id="sidebar-freshness">
+          <div class="freshness-dot" id="freshness-dot"></div>
+          <div>
+            <strong id="freshness-title">Data Feed Live</strong>
+            <span id="freshness-time">Updated 14 mins ago</span>
+          </div>
+        </div>
+        <button type="button" id="open-checklist-btn" class="sidebar-doc-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Prototype Checklist</span>
+        </button>
+        <button type="button" id="reset-demo-btn" class="sidebar-reset-btn">
+          Reset Mock Data
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <div class="main-area">
+      <!-- GLOBAL STALE DATA BANNER (Unexpected Situation) -->
+      <div id="stale-banner" class="stale-banner is-hidden" role="alert">
+        <div class="stale-banner-content">
+          <span class="stale-banner-icon" aria-hidden="true">⚠</span>
+          <div>
+            <strong>Data feed is stale (27 hours late) — Rule-Based Backup active</strong>
+            <span>ML risk scores are paused to avoid misleading agents. Showing rule flags: 14+ days no login, 2+ complaints, or failed payment.</span>
+          </div>
+        </div>
+        <button type="button" id="restore-feed-btn" class="btn btn-sm btn-banner">Restore Live Feed</button>
+      </div>
+
+      <!-- TOP HEADER -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="open-sidebar-btn" class="icon-btn menu-toggle" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 id="page-title" class="page-title">Overview</h1>
+            <p id="page-subtitle" class="page-subtitle">Daily retention briefing · 19 Dec 2026</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" id="toggle-stale-btn" class="btn btn-outline btn-sm" title="Simulate a stale data feed (>24h late)">
+            <span class="status-pip"></span>
+            <span id="toggle-stale-label">Simulate Stale Data</span>
+          </button>
+          <button type="button" id="role-quick-toggle" class="btn btn-blush btn-sm">
+            View as <strong id="role-quick-target">Agent</strong>
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN VIEWS CONTAINER -->
+      <main class="content-wrap">
+        <!-- VIEW 1: OVERVIEW DASHBOARD -->
+        <section id="view-overview" class="view is-active" aria-label="Overview Dashboard">
+          <!-- Daily Summary Alert Banner (Storyboard Frame 2) -->
+          <div class="alert-hero" id="email-alert-banner">
+            <div class="alert-hero-left">
+              <div class="alert-tag">Daily Summary Email · 08:30 AM</div>
+              <h2 id="alert-hero-heading">Good morning, Riya — <span id="hero-high-count">5</span> high-risk accounts need attention today.</h2>
+              <p id="alert-hero-copy">
+                Model ranked the top 10% of broadband subscribers using usage, billing, and complaint signals (mocked from Telco churn patterns).
+              </p>
+              <div class="alert-hero-btns">
+                <button type="button" class="btn btn-primary" data-jump="queue-high">Open High-Risk List</button>
+                <button type="button" class="btn btn-secondary" id="open-email-preview-btn">Preview Alert Email</button>
+              </div>
+            </div>
+            <div class="alert-hero-card">
+              <div class="mini-card-label">Top Priority Right Now</div>
+              <div class="mini-customer" id="hero-top-customer">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI STRIP -->
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <span class="kpi-label">High-Risk Customers</span>
+              <div class="kpi-val-row">
+                <strong class="kpi-value" id="kpi-high-risk">5</strong>
+                <span class="kpi-chip kpi-chip-blush">Score 70–100</span>
+              </div>
+              <span class="kpi-foot" id="kpi-high-foot">Top priority call list</span>
+            </article>
+            <article class="kpi-card kpi-card-sage">
+              <span class="kpi-label">Customers Saved</span>
+              <div class="kpi-val-row">
+                <strong class="kpi-value" id="kpi-saved">2</strong>
+                <span class="kpi-chip kpi-chip-sage" id="kpi-saved-delta">+2 this sprint</span>
+              </div>
+              <span class="kpi-foot">Logs live when you mark Retained</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Pending Follow-Ups</span>
+              <div class="kpi-val-row">
+                <strong class="kpi-value" id="kpi-followups">2</strong>
+                <span class="kpi-chip kpi-chip-cream">SMS / Callback</span>
+              </div>
+              <span class="kpi-foot">Includes unreachable 3-day retries</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Scoring Mode</span>
+              <div class="kpi-val-row">
+                <strong class="kpi-value kpi-value-sm" id="kpi-mode">ML Risk Score</strong>
+                <span class="kpi-chip kpi-chip-sage" id="kpi-mode-badge">Live</span>
+              </div>
+              <span class="kpi-foot" id="kpi-mode-foot">Updated 14 mins ago · 12 accounts</span>
+            </article>
+          </div>
+
+          <!-- CHARTS ROW -->
+          <div class="two-col-grid">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Risk Band Distribution</h3>
+                  <p>12 monitored sample broadband accounts</p>
+                </div>
+                <button type="button" class="link-btn" data-jump="queue">See all →</button>
+              </div>
+              <div class="donut-layout">
+                <div id="overview-donut" class="donut-container" aria-label="Risk distribution chart"></div>
+                <div id="overview-legend" class="legend-list"></div>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Top Churn Warning Signals</h3>
+                  <p>Most frequent reason codes across flagged accounts</p>
+                </div>
+                <span class="pill pill-cream">Explainable AI</span>
+              </div>
+              <div id="overview-drivers" class="bar-chart-list"></div>
+            </article>
+          </div>
+
+          <!-- PRIORITY PREVIEW TABLE -->
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Priority Call Queue Preview</h3>
+                <p>Click any customer to inspect top 3 reasons, suggested action, and log an outcome</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-jump="queue">View Full Ranked List</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Plan</th>
+                    <th id="preview-score-col">Risk Score</th>
+                    <th>Top Warning Signals</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="overview-priority-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW 2: RANKED CALL LIST -->
+        <section id="view-queue" class="view" aria-label="Ranked Call List">
+          <div class="panel filter-panel">
+            <div class="filter-top-row">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="queue-search" placeholder="Search by name, ID, plan, or reason..." aria-label="Search customers" />
+              </div>
+
+              <div class="filter-controls">
+                <label class="select-wrap">
+                  <span>Reason</span>
+                  <select id="queue-reason-filter">
+                    <option value="all">All Signals</option>
+                    <option value="complaints">Complaints</option>
+                    <option value="usage">Usage Drop</option>
+                    <option value="payment">Failed Payments</option>
+                    <option value="contract">Contract / Billing</option>
+                    <option value="inactivity">No Login</option>
+                  </select>
+                </label>
+
+                <label class="select-wrap">
+                  <span>Sort</span>
+                  <select id="queue-sort">
+                    <option value="score-desc">Risk: High → Low</option>
+                    <option value="score-asc">Risk: Low → High</option>
+                    <option value="value-desc">Monthly Value</option>
+                    <option value="name-asc">Name A–Z</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="chip-row" id="queue-band-chips" role="tablist" aria-label="Filter by risk band">
+              <button type="button" class="filter-chip is-active" data-band="all">All Accounts</button>
+              <button type="button" class="filter-chip" data-band="high">High Risk (70–100)</button>
+              <button type="button" class="filter-chip" data-band="medium">Medium (40–69)</button>
+              <button type="button" class="filter-chip" data-band="low">Low (0–39)</button>
+              <button type="button" class="filter-chip" data-band="pending">Pending Follow-Up</button>
+              <button type="button" class="filter-chip" data-band="dnc">Do Not Contact</button>
+            </div>
+          </div>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h3 id="queue-count-title">Showing 12 customers</h3>
+                <p id="queue-mode-note">Ranked by daily ML churn probability (0–100) · Actionable top-list view</p>
+              </div>
+              <span class="pill pill-sage" id="queue-backup-pill">ML Model Active</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Customer</th>
+                    <th>Plan / MRR</th>
+                    <th id="queue-score-col">Risk Score</th>
+                    <th>Top 3 Reasons</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="queue-body"></tbody>
+              </table>
+            </div>
+            <div id="queue-empty" class="empty-state is-hidden">
+              <strong>No matching customers</strong>
+              <p>Try clearing the search box or selecting a different risk band filter.</p>
+              <button type="button" id="clear-queue-filters" class="btn btn-outline btn-sm">Clear Filters</button>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW 3: CUSTOMER RISK PROFILE -->
+        <section id="view-profile" class="view" aria-label="Customer Risk Profile">
+          <div class="profile-topbar">
+            <button type="button" class="btn btn-outline btn-sm" data-jump="queue">← Back to Ranked List</button>
+            <div class="profile-switcher-wrap">
+              <label for="profile-selector" class="muted-xs">Quick jump:</label>
+              <select id="profile-selector" class="inline-select"></select>
+            </div>
+          </div>
+
+          <div id="profile-container">
+            <!-- Dynamically rendered by app.js -->
+          </div>
+        </section>
+
+        <!-- VIEW 4: RECOVERY & EDGE CASES -->
+        <section id="view-recovery" class="view" aria-label="Recovery and Edge Cases">
+          <div class="panel intro-strip">
+            <div>
+              <p class="eyebrow">Unexpected Situations &amp; Safety Nets</p>
+              <h2>How ChurnGuard handles real-world failures</h2>
+              <p class="muted-copy">Test each recovery scenario live to verify how the interface protects agents and customers from stale data, missed calls, false alarms, and privacy violations.</p>
+            </div>
+          </div>
+
+          <div class="edge-cards-grid">
+            <article class="edge-card" id="edge-stale-card">
+              <div class="edge-card-head">
+                <span class="pill pill-blush">Edge Case 1</span>
+                <span class="edge-state-tag" id="edge-stale-status">Normal</span>
+              </div>
+              <h3>Stale Data Feed (&gt;24h Late)</h3>
+              <p>When nightly billing or usage feeds miss the 24-hour window, ChurnGuard displays a warning banner across all screens and automatically switches to simple <strong>Rule-Based Backup flags</strong> (14+ days no login, 2+ complaints, failed payment).</p>
+              <button type="button" id="edge-stale-btn" class="btn btn-primary btn-sm">Trigger Stale Data Warning</button>
+            </article>
+
+            <article class="edge-card">
+              <div class="edge-card-head">
+                <span class="pill pill-sage">Edge Case 2</span>
+                <span class="edge-state-tag" id="edge-unreach-count">1 queued</span>
+              </div>
+              <h3>Customer Unreachable</h3>
+              <p>If an agent calls and gets no answer, logging <em>Unreachable</em> prevents losing the lead by automatically scheduling an <strong>SMS retry in 3 days</strong> and adding them to the follow-up queue below.</p>
+              <button type="button" class="btn btn-outline btn-sm" id="edge-demo-unreach-btn">Jump to Customer Profile</button>
+            </article>
+
+            <article class="edge-card">
+              <div class="edge-card-head">
+                <span class="pill pill-cream">Edge Case 3</span>
+                <span class="edge-state-tag" id="edge-false-count">1 logged</span>
+              </div>
+              <h3>False Alarm Feedback</h3>
+              <p>If a flagged customer is actually happy (e.g., travelling temporarily), agents mark <em>False Alarm</em>. The case is saved to the feedback log for the monthly model retraining loop.</p>
+              <button type="button" class="btn btn-outline btn-sm" id="edge-demo-false-btn">Scroll to Feedback Log</button>
+            </article>
+
+            <article class="edge-card">
+              <div class="edge-card-head">
+                <span class="pill pill-blush">Edge Case 4</span>
+                <span class="edge-state-tag">DPDP Locked</span>
+              </div>
+              <h3>Do Not Contact / Consent Hold</h3>
+              <p>Under India’s DPDP Act 2023, opted-out customers have all call and offer controls locked on their profile. Agents can only log an internal compliance review note.</p>
+              <button type="button" class="btn btn-outline btn-sm" id="edge-open-dnc-btn">Inspect Locked Profile</button>
+            </article>
+          </div>
+
+          <div class="two-col-grid">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Unreachable SMS Retry Queue</h3>
+                  <p>Auto-scheduled follow-ups (3-day recovery timer)</p>
+                </div>
+                <span class="pill pill-cream">Auto-Recovery</span>
+              </div>
+              <div id="retry-queue-list" class="stack-list"></div>
+            </article>
+
+            <article class="panel" id="false-alarm-panel">
+              <div class="panel-head">
+                <div>
+                  <h3>False Alarm Feedback Log</h3>
+                  <p>Stored for monthly ML model calibration &amp; drift review</p>
+                </div>
+                <span class="pill pill-sage">Feedback Loop</span>
+              </div>
+              <div id="false-alarm-list" class="stack-list"></div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Rule-Based Backup Thresholds (Concept A Fallback)</h3>
+                <p>Used automatically whenever ML feed freshness exceeds 24 hours</p>
+              </div>
+              <span class="pill pill-blush" id="backup-rules-badge">Standby</span>
+            </div>
+            <div class="rules-grid">
+              <div class="rule-item">
+                <strong>Rule 1 · Inactivity</strong>
+                <span>No portal/app login for <strong>14+ days</strong></span>
+              </div>
+              <div class="rule-item">
+                <strong>Rule 2 · Support Friction</strong>
+                <span><strong>2+ complaints</strong> in the last 30 days</span>
+              </div>
+              <div class="rule-item">
+                <strong>Rule 3 · Payment Risk</strong>
+                <span><strong>1+ failed payment</strong> in current billing cycle</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW 5: MANAGER INSIGHTS -->
+        <section id="view-insights" class="view" aria-label="Manager Insights">
+          <div class="kpi-grid">
+            <article class="kpi-card kpi-card-sage">
+              <span class="kpi-label">Saved Monthly Revenue</span>
+              <div class="kpi-val-row">
+                <strong class="kpi-value" id="ins-mrr-saved">₹2,698</strong>
+              </div>
+              <span class="kpi-foot">From retained sample accounts</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Revenue Currently at Risk</span>
+              <div class="kpi-val-row">
+                <strong class="kpi-value" id="ins-mrr-risk">₹5,795</strong>
+              </div>
+              <span class="kpi-foot">Active high-risk subscribers</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Retention vs Acquisition</span>
+              <div class="kpi-val-row">
+                <strong class="kpi-value">5–25×</strong>
+              </div>
+              <span class="kpi-foot">Cheaper to retain (HBR, 2014)</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">5% Retention Lift</span>
+              <div class="kpi-val-row">
+                <strong class="kpi-value">25–95%</strong>
+              </div>
+              <span class="kpi-foot">Potential profit gain (Bain &amp; Co.)</span>
+            </article>
+          </div>
+
+          <div class="two-col-grid">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Outcome Breakdown</h3>
+                  <p>Live tally across Agent &amp; Manager actions</p>
+                </div>
+                <span class="pill pill-sage">Live State</span>
+              </div>
+              <div id="insights-outcomes-chart" class="bar-chart-list"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>6-Step ChurnGuard Loop</h3>
+                  <p>From siloed data signals to monthly retraining</p>
+                </div>
+                <span class="pill pill-cream">Architecture</span>
+              </div>
+              <ol class="loop-steps">
+                <li><strong>1. Gather</strong><span>CRM, billing, usage &amp; ticket records</span></li>
+                <li><strong>2. Predict</strong><span>0–100 risk score + top 3 plain reasons</span></li>
+                <li><strong>3. Rank</strong><span>Daily call list focused on top 10%</span></li>
+                <li><strong>4. Review</strong><span>Human checks profile &amp; DPDP consent</span></li>
+                <li><strong>5. Act &amp; Log</strong><span>Retained, Retry, or False Alarm</span></li>
+                <li><strong>6. Learn</strong><span>Monthly feedback retrains model</span></li>
+              </ol>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Cross-Role Activity Log</h3>
+                <p>Every action logged by Agent Karan immediately reflects here for Manager Riya</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-jump="queue">Log Another Outcome</button>
+            </div>
+            <div id="activity-log-list" class="activity-list"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- EMAIL ALERT PREVIEW MODAL -->
+  <div id="email-modal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="email-modal-title">
+    <div class="modal-backdrop" data-close-modal="email-modal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Storyboard Frame 2 · Discover</p>
+          <h3 id="email-modal-title">Daily ChurnGuard Alert Email</h3>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="email-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="email-preview-box">
+        <div class="email-meta-line"><strong>From:</strong> alerts@churnguard.internal</div>
+        <div class="email-meta-line"><strong>To:</strong> riya.mehta@broadband-ops.in</div>
+        <div class="email-meta-line"><strong>Subject:</strong> <span id="email-subject-count">5</span> high-risk customers flagged for today’s call list</div>
+        <hr class="email-divider" />
+        <p>Hi Riya,</p>
+        <p>ChurnGuard scored today’s active broadband subscribers. <strong id="email-body-count">5 accounts</strong> crossed the high-risk threshold (70–100) and are ready on the ranked call list with plain-language reasons.</p>
+        <div class="email-highlight">
+          <strong>#1 Top Priority:</strong> <span id="email-top-line">Vikram Nair — Score 87/100 (3 complaints, usage down 60%, 2 failed payments)</span>
+        </div>
+        <p class="muted-xs">No automated discounts or messages were sent. Human review is required before outreach.</p>
+        <button type="button" class="btn btn-primary" id="email-open-queue-btn">Open Ranked Call List →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROTOTYPE CHECKLIST & ASSIGNMENT GUIDE MODAL -->
+  <div id="checklist-modal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="checklist-modal-title">
+    <div class="modal-backdrop" data-close-modal="checklist-modal"></div>
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Assignment 6 · Team 404: New Era</p>
+          <h3 id="checklist-modal-title">Prototype Checklist &amp; Scope Explanation</h3>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="checklist-modal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button type="button" class="modal-tab is-active" data-mtab="checklist">Q1. Checklist</button>
+        <button type="button" class="modal-tab" data-mtab="explain">Q3. Explanation</button>
+        <button type="button" class="modal-tab" data-mtab="concepts">Concept Selection</button>
+        <button type="button" class="modal-tab" data-mtab="team">Team &amp; Video</button>
+      </div>
+
+      <div id="mtab-checklist" class="modal-tab-panel is-active">
+        <div class="doc-card">
+          <h4>People &amp; Context</h4>
+          <p><strong>Primary Users:</strong> Retention Managers (Riya — owner monitoring alerts &amp; outcomes) and Retention Agents (Karan — working the daily ranked call list). Used on desktop/laptop screens inside office or remote support environments. Requires clear color-coded risk bands, plain-language churn reasons (no complex ML math), simple one-screen actions, and DPDP Act 2023 consent visibility.</p>
+        </div>
+        <div class="doc-card">
+          <h4>Flow &amp; States</h4>
+          <p><strong>Main Journey:</strong> Select Role → Daily Summary Email Alert → Overview Dashboard → Ranked Call List (filter &amp; sort) → Customer Risk Profile (0–100 score + top 3 reasons + suggested action) → Log Outcome (Retained / Follow-Up / Unreachable / False Alarm / Churned) → Live update across Manager Insights.<br/>
+          <strong>Error &amp; Recovery States:</strong> Stale data feed (&gt;24h late) switches to Rule-Based Backup banner; Unreachable auto-queues SMS retry in 3 days; False Alarm logs to feedback loop; Do Not Contact locks outreach controls.</p>
+        </div>
+        <div class="doc-card">
+          <h4>Learning &amp; Limits</h4>
+          <p><strong>Main Assumption:</strong> Contacting high-risk customers using the top 3 plain-language reasons shown leads to faster decisions and fewer cancellations.<br/>
+          <strong>Mock Data:</strong> 12 sample broadband subscribers modelled after public IBM Telco churn signals (7,043 records, ~26.5% churn).<br/>
+          <strong>Deliberately Left Out:</strong> Real ML training pipeline, live CRM/billing DB, production authentication, automated WhatsApp/SMS dispatch, and uncapped auto-discounts.</p>
+        </div>
+      </div>
+
+      <div id="mtab-explain" class="modal-tab-panel">
+        <div class="doc-grid-2">
+          <div class="doc-card">
+            <h4>Main Assumption</h4>
+            <p>Retention teams will save more subscribers when an explainable 0–100 risk score is paired with top 3 plain-language reasons and a prioritised daily list — keeping humans in control.</p>
+          </div>
+          <div class="doc-card">
+            <h4>What It Demonstrates</h4>
+            <p>End-to-end journey for both Retention Manager and Agent: daily alert, filtering the call queue, inspecting Vikram Nair (87/100), logging an outcome, live metric updates, and 4 unexpected recovery states.</p>
+          </div>
+          <div class="doc-card">
+            <h4>What Is Included</h4>
+            <p>Role entry screen, Overview dashboard, Daily email alert preview, Ranked call list with filters/search/sort, Customer profile with gauge &amp; usage trend, Outcome logger, Stale-data Rule-Based fallback, Unreachable SMS retry queue, False alarm log, DPDP consent lock, and Manager Insights.</p>
+          </div>
+          <div class="doc-card">
+            <h4>What Is Left Out</h4>
+            <p>Live ML model training &amp; API, real production login/SSO, live database backend (uses browser localStorage), actual SMS/WhatsApp sending, automated unreviewed discounts (Concept C), and A/B testing engine.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="mtab-concepts" class="modal-tab-panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Concept</th>
+                <th>Desirability (40%)</th>
+                <th>Feasibility (30%)</th>
+                <th>Viability (30%)</th>
+                <th>Total</th>
+                <th>Hard Gates</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>A. Rule-Based Alerts</td>
+                <td>3 (1.2)</td>
+                <td>5 (1.5)</td>
+                <td>4 (1.2)</td>
+                <td><strong>3.9</strong></td>
+                <td>4/5 (needs tuning)</td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>B. ChurnGuard (Selected)</strong></td>
+                <td>5 (2.0)</td>
+                <td>4 (1.2)</td>
+                <td>4 (1.2)</td>
+                <td><strong>4.4</strong></td>
+                <td><strong>5/5 Pass</strong></td>
+              </tr>
+              <tr>
+                <td>C. Auto-Retention Bot</td>
+                <td>3 (1.2)</td>
+                <td>2 (0.6)</td>
+                <td>2 (0.6)</td>
+                <td><strong>2.4</strong></td>
+                <td>Controls needed</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="mtab-team" class="modal-tab-panel">
+        <div class="doc-card">
+          <h4>Team 404: New Era</h4>
+          <ul class="clean-list">
+            <li>Purvi Gupta — 241001001162</li>
+            <li>Parna Ray — 241001001191</li>
+            <li>Rishika Jha — 241001001289</li>
+            <li>Shiven Gupta — 241001001286</li>
+          </ul>
+        </div>
+        <div class="doc-card">
+          <h4>Suggested Walkthrough Recording Order (3–4 min)</h4>
+          <ol class="clean-list">
+            <li>Select <strong>Retention Manager (Riya)</strong> on the entry screen and click <em>Preview Alert Email</em>.</li>
+            <li>Open the <strong>Ranked Call List</strong>, filter by <em>High Risk</em>, and open <strong>Vikram Nair (87/100)</strong>.</li>
+            <li>Switch role to <strong>Agent</strong>, review his top 3 reasons &amp; suggested action, and log <strong>Retained</strong>.</li>
+            <li>Show the live <strong>Customers Saved</strong> increase on <strong>Manager Insights</strong> &amp; the Cross-Role Activity Log.</li>
+            <li>Click <strong>Simulate Stale Data</strong> in the top bar to demonstrate the Rule-Based Backup banner &amp; fallback badges.</li>
+            <li>Open <strong>Recovery &amp; Edge Cases</strong> and jump to the DPDP-locked <em>Do Not Contact</em> profile.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
